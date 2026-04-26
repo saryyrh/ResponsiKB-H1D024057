@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Triage Fuzzy - Klinik Cerdas{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="glass-card p-8 mb-8">
+        <h2 class="text-3xl font-bold mb-2 flex items-center gap-3">
+            <span class="text-3xl">🚑</span> Triage IGD & EWS
+        </h2>
+        <p class="text-gray-600 mb-6 border-b pb-4">Masukkan data vital pasien secara akurat untuk menentukan tingkat kedaruratan.</p>
+        
+        <form id="fuzzyForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Col 1 -->
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Suhu Tubuh (°C)</label>
+                    <input type="number" step="0.1" id="suhu" class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-blue-400 outline-none" placeholder="36.5" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Detak Jantung (BPM)</label>
+                    <input type="number" id="detak" class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-blue-400 outline-none" placeholder="80" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Tensi Sistolik (mmHg)</label>
+                    <input type="number" id="tensi" class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-blue-400 outline-none" placeholder="120" required>
+                </div>
+            </div>
+            
+            <!-- Col 2 -->
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1">SpO2 / Oksigen (%)</label>
+                    <input type="number" id="spo2" class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-blue-400 outline-none" placeholder="98" max="100" min="0" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">GCS (Tingkat Kesadaran 3-15)</label>
+                    <input type="number" id="gcs" class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-blue-400 outline-none" placeholder="15" max="15" min="3" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1">Usia Pasien</label>
+                    <input type="number" id="usia" class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-blue-400 outline-none" placeholder="30" required>
+                </div>
+            </div>
+            
+            <div class="md:col-span-2 mt-4">
+                <button type="submit" id="btnSubmit" class="btn-primary w-full py-3 rounded-xl font-bold text-lg shadow-lg">Analisis Pasien</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div id="loading" class="hidden glass-card p-8 text-center animate-pulse">
+        <div class="h-6 bg-gray-300 rounded w-1/3 mx-auto mb-4"></div>
+        <div class="h-4 bg-gray-300 rounded w-1/2 mx-auto"></div>
+    </div>
+
+    <!-- Result Box -->
+    <div id="resultBox" class="hidden">
+        <!-- Main Result -->
+        <div id="resultCard" class="glass-card p-8 mb-6 border-l-8 text-center">
+            <h3 class="text-xl font-bold text-gray-700 mb-2">Hasil Analisis Triage</h3>
+            <div class="text-5xl font-black mb-2" id="resKategori"></div>
+            <p class="text-gray-500 mb-4">Skor Kegawatdaruratan: <span id="resSkor" class="font-bold"></span> / 100</p>
+            
+            <div class="bg-white/60 p-4 rounded-xl mt-4 text-left shadow-sm">
+                <h4 class="font-bold text-gray-800 mb-1">Tindakan Direkomendasikan:</h4>
+                <p id="resTindakan" class="text-gray-700"></p>
+            </div>
+        </div>
+
+        <!-- EWS Alerts -->
+        <div id="ewsBox" class="hidden mb-6">
+            <h4 class="font-bold text-red-600 mb-2">🚨 Early Warning System (EWS) Alerts:</h4>
+            <ul id="ewsList" class="space-y-2"></ul>
+        </div>
+
+        <!-- Chart Visualization -->
+        <div class="glass-card p-8 mb-6">
+            <h4 class="font-bold text-gray-800 mb-4">Visualisasi Posisi Parameter (Membership Values)</h4>
+            <div class="relative h-64 w-full">
+                <canvas id="mfChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let mfChartInstance = null;
+
+    document.getElementById('fuzzyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const btn = document.getElementById('btnSubmit');
+        const loading = document.getElementById('loading');
+        const resultBox = document.getElementById('resultBox');
+        
+        btn.disabled = true;
+        btn.innerHTML = "Memproses...";
+        resultBox.classList.add('hidden');
+        loading.classList.remove('hidden');
+
+        const payload = {
+            suhu: document.getElementById('suhu').value,
+            detak: document.getElementById('detak').value,
+            tensi: document.getElementById('tensi').value,
+            spo2: document.getElementById('spo2').value,
+            gcs: document.getElementById('gcs').value,
+            usia: document.getElementById('usia').value
+        };
+
+        try {
+            const res = await fetch('/api/fuzzy', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            
+            loading.classList.add('hidden');
+            resultBox.classList.remove('hidden');
+            resultBox.classList.add('fade-in');
+
+            // Set result text
+            document.getElementById('resKategori').innerText = data.kategori;
+            document.getElementById('resSkor').innerText = data.skor;
+            document.getElementById('resTindakan').innerText = data.tindakan;
+
+            // Set dynamic color
+            const rc = document.getElementById('resultCard');
+            rc.className = "glass-card p-8 mb-6 border-l-8 text-center transition-all duration-500";
+            let colorHex = "#10b981"; // green
+            
+            if (data.skor >= 65) {
+                rc.classList.add("border-red-500", "bg-red-50/50");
+                document.getElementById('resKategori').classList.add("text-red-600");
+                colorHex = "#ef4444";
+            } else if (data.skor >= 30) {
+                rc.classList.add("border-yellow-500", "bg-yellow-50/50");
+                document.getElementById('resKategori').classList.add("text-yellow-600");
+                colorHex = "#f59e0b";
+            } else {
+                rc.classList.add("border-green-500", "bg-green-50/50");
+                document.getElementById('resKategori').classList.add("text-green-600");
+            }
+
+            // Set EWS
+            const ewsBox = document.getElementById('ewsBox');
+            const ewsList = document.getElementById('ewsList');
+            ewsList.innerHTML = '';
+            if (data.alerts && data.alerts.length > 0) {
+                ewsBox.classList.remove('hidden');
+                data.alerts.forEach(alertText => {
+                    const li = document.createElement('li');
+                    li.className = "p-3 bg-red-100 text-red-800 rounded-lg border border-red-200 font-medium";
+                    li.innerText = alertText;
+                    ewsList.appendChild(li);
+                });
+            } else {
+                ewsBox.classList.add('hidden');
+            }
+
+            // Draw Chart
+            drawChart(data.mf_values);
+
+        } catch (err) {
+            alert("Terjadi kesalahan.");
+            loading.classList.add('hidden');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = "Analisis Pasien";
+        }
+    });
+
+    function drawChart(mf_values) {
+        const ctx = document.getElementById('mfChart').getContext('2d');
+        
+        // Ekstrak data untuk Suhu (contoh: mengambil nilai tertinggi dari tiap kategori)
+        // Agak sulit memvisualisasikan fungsi keanggotaan penuh secara 2D tanpa array data X yang banyak.
+        // Sebagai alternatif: Tampilkan bar chart nilai aktivasi MF (0-1) dari tiap kategori.
+        
+        const labels = ['Suhu Dingin', 'Suhu Normal', 'Suhu Panas', 'Detak Rendah', 'Detak Normal', 'Detak Tinggi'];
+        const dataVals = [
+            mf_values.suhu.dingin, mf_values.suhu.normal, mf_values.suhu.panas,
+            mf_values.detak.rendah, mf_values.detak.normal, mf_values.detak.tinggi
+        ];
+
+        if (mfChartInstance) {
+            mfChartInstance.destroy();
+        }
+
+        mfChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Nilai Aktivasi MF (0 - 1)',
+                    data: dataVals,
+                    backgroundColor: 'rgba(79, 140, 255, 0.6)',
+                    borderColor: 'rgba(79, 140, 255, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 1 }
+                }
+            }
+        });
+    }
+
+</script>
+{% endblock %}

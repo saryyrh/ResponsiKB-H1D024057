@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Profil Pasien - Klinik Cerdas{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto fade-in">
+    <div class="glass-card p-8 text-center border-t-8 border-[#4F8CFF]">
+        <div class="w-20 h-20 bg-blue-100 text-blue-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-4">
+            👤
+        </div>
+        <h2 class="text-3xl font-bold mb-2 text-gray-800">Profil Pasien</h2>
+        <p class="text-gray-600 mb-6">Silakan isi data diri Anda sebelum memulai tes agar riwayat dapat tersimpan.</p>
+
+        <form action="/profil" method="POST" class="text-left space-y-4">
+            <div>
+                <label class="block text-sm font-semibold mb-1 text-gray-700">Nama Lengkap</label>
+                <input type="text" name="nama" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-[#4F8CFF] outline-none" placeholder="Masukkan nama..." required>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-1 text-gray-700">Usia (Tahun)</label>
+                <input type="number" name="usia" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-[#4F8CFF] outline-none" placeholder="Contoh: 25" required>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold mb-1 text-gray-700">Jenis Kelamin</label>
+                <select name="jenis_kelamin" class="w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-[#4F8CFF] outline-none bg-white" required>
+                    <option value="Pria">Pria</option>
+                    <option value="Wanita">Wanita</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-primary w-full py-3 rounded-xl font-bold text-lg shadow-lg mt-6">
+                Simpan & Lanjutkan
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

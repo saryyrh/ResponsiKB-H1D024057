@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Edukasi - Klinik Cerdas{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="text-center mb-10">
+        <h2 class="text-4xl font-extrabold mb-4 text-gray-800"><span class="text-4xl">📚</span> Mode Edukasi</h2>
+        <p class="text-lg text-gray-600">Pelajari lebih lanjut tentang prosedur medis dan kesehatan mental.</p>
+    </div>
+
+    <div class="grid gap-6">
+        <!-- Triage Edukasi -->
+        <div class="glass-card p-6 cursor-pointer hover:bg-white/90 transition" onclick="toggleAcc('acc1')">
+            <h3 class="text-xl font-bold text-[#4F8CFF] flex justify-between">
+                Apa itu Triage IGD? <span id="icon-acc1">▼</span>
+            </h3>
+            <div id="acc1" class="hidden mt-4 text-gray-700 leading-relaxed border-t pt-4">
+                Triage adalah sistem untuk menyeleksi dan memprioritaskan pasien berdasarkan tingkat kegawatdaruratannya, bukan berdasarkan nomor antrean kedatangan. Tujuannya adalah memastikan pasien dengan kondisi paling kritis (mengancam nyawa) mendapat pertolongan pertama kali.
+                Sistem Klinik Cerdas ini menggunakan indikator vital seperti Suhu, Detak Jantung, Tensi, Oksigen, dan Kesadaran.
+            </div>
+        </div>
+
+        <!-- EWS Edukasi -->
+        <div class="glass-card p-6 cursor-pointer hover:bg-white/90 transition" onclick="toggleAcc('acc2')">
+            <h3 class="text-xl font-bold text-[#4F8CFF] flex justify-between">
+                Apa itu Early Warning System (EWS)? <span id="icon-acc2">▼</span>
+            </h3>
+            <div id="acc2" class="hidden mt-4 text-gray-700 leading-relaxed border-t pt-4">
+                EWS adalah sistem peringatan dini yang digunakan oleh tenaga medis untuk mendeteksi perburukan kondisi pasien sebelum hal fatal (seperti henti jantung) terjadi. Pada aplikasi ini, EWS otomatis menyala jika parameter tertentu berada di titik ekstrem (contoh: Tensi sangat rendah tapi detak jantung sangat tinggi menandakan risiko syok).
+            </div>
+        </div>
+
+        <!-- Mental Health Edukasi -->
+        <div class="glass-card p-6 cursor-pointer hover:bg-white/90 transition" onclick="toggleAcc('acc3')">
+            <h3 class="text-xl font-bold text-[#6C63FF] flex justify-between">
+                Beda Depresi, Anxiety, dan Bipolar? <span id="icon-acc3">▼</span>
+            </h3>
+            <div id="acc3" class="hidden mt-4 text-gray-700 leading-relaxed border-t pt-4">
+                <ul class="list-disc pl-5 space-y-2">
+                    <li><strong>Depresi:</strong> Gangguan mood yang ditandai dengan perasaan sedih yang mendalam, kehilangan minat, dan rasa tidak berharga yang berlangsung lebih dari 2 minggu.</li>
+                    <li><strong>Anxiety (Kecemasan):</strong> Rasa takut, panik, atau khawatir yang berlebihan dan tidak terkendali terhadap hal-hal sehari-hari, sering disertai gejala fisik seperti jantung berdebar.</li>
+                    <li><strong>Bipolar:</strong> Gangguan yang menyebabkan perubahan mood yang sangat ekstrem. Pasien bisa merasa sangat gembira/berenergi tinggi (Fase Mania) lalu anjlok menjadi sangat sedih (Fase Depresi).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Integrasi Fisik dan Mental -->
+        <div class="glass-card p-6 cursor-pointer hover:bg-white/90 transition" onclick="toggleAcc('acc4')">
+            <h3 class="text-xl font-bold text-[#6C63FF] flex justify-between">
+                Mengapa Fisik Mempengaruhi Mental? (Holistik) <span id="icon-acc4">▼</span>
+            </h3>
+            <div id="acc4" class="hidden mt-4 text-gray-700 leading-relaxed border-t pt-4">
+                Kesehatan manusia bersifat holistik (menyeluruh). Penyakit kronis atau rasa sakit secara fisik yang berkepanjangan akan meningkatkan kadar hormon kortisol (stres) di otak. Hal ini membuat tubuh lelah secara emosional dan sangat rentan memicu depresi atau kecemasan. Oleh karena itu, Klinik Cerdas memantau keduanya secara bersamaan.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function toggleAcc(id) {
+        const el = document.getElementById(id);
+        const icon = document.getElementById('icon-' + id);
+        if(el.classList.contains('hidden')) {
+            el.classList.remove('hidden');
+            icon.innerText = '▲';
+        } else {
+            el.classList.add('hidden');
+            icon.innerText = '▼';
+        }
+    }
+</script>
+{% endblock %}

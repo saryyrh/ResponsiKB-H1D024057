@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Beranda - Klinik Cerdas{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center min-h-[70vh] text-center">
+    <h1 class="text-5xl font-extrabold mb-4 text-gray-800 drop-shadow-sm">
+        Selamat Datang di <span class="bg-clip-text text-transparent bg-gradient-to-r from-[#4F8CFF] to-[#6C63FF]">Klinik Cerdas</span>
+    </h1>
+    <p class="text-lg text-gray-600 mb-12 max-w-2xl">
+        Sistem cerdas terintegrasi untuk mendeteksi tingkat kegawatdaruratan fisik dan skrining awal kesehatan mental Anda dengan akurasi dan analisis mendalam.
+    </p>
+
+    <div class="grid md:grid-cols-2 gap-8 w-full max-w-4xl">
+        <!-- Card Fuzzy -->
+        <div class="glass-card p-8 flex flex-col items-center text-center">
+            <div class="w-16 h-16 rounded-full bg-blue-100 text-blue-500 flex items-center justify-center text-3xl mb-4">
+                🚑
+            </div>
+            <h2 class="text-2xl font-bold mb-3 text-gray-800">Triage IGD (Fuzzy)</h2>
+            <p class="text-gray-600 mb-6 flex-grow">
+                Deteksi tingkat kedaruratan berdasarkan Suhu, Detak Jantung, Tensi, SpO2, dan GCS. Dilengkapi dengan Early Warning System (EWS).
+            </p>
+            <a href="/fuzzy" class="btn-primary px-8 py-3 rounded-full font-semibold w-full">Cek Kondisi Fisik</a>
+        </div>
+
+        <!-- Card Pakar -->
+        <div class="glass-card p-8 flex flex-col items-center text-center">
+            <div class="w-16 h-16 rounded-full bg-purple-100 text-purple-500 flex items-center justify-center text-3xl mb-4">
+                🧠
+            </div>
+            <h2 class="text-2xl font-bold mb-3 text-gray-800">Pakar Mental Health</h2>
+            <p class="text-gray-600 mb-6 flex-grow">
+                Deteksi dini Depresi, Anxiety, OCD, dan Bipolar berdasarkan analisis durasi dan Certainty Factor gejala secara multi-diagnosis.
+            </p>
+            <a href="/pakar" class="btn-primary px-8 py-3 rounded-full font-semibold w-full">Skrining Mental</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

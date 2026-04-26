@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Klinik Cerdas {% endblock %}</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- HTML2PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(79, 140, 255, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4F8CFF 0%, #6C63FF 100%);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 15px -3px rgba(108, 99, 255, 0.4);
+        }
+
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(79, 140, 255, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(108, 99, 255, 0.8); }
+    </style>
+</head>
+<body class="antialiased text-gray-800 relative">
+
+    <!-- Navbar -->
+    <nav class="glass sticky top-0 z-50 px-6 py-4">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <a href="/" class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-[#4F8CFF] to-[#6C63FF]">
+                Klinik Cerdas
+            </a>
+            <ul class="flex flex-wrap gap-4 md:gap-6 font-medium text-gray-600 text-sm md:text-base">
+                <li><a href="/" class="hover:text-[#4F8CFF] transition">Beranda</a></li>
+                <li><a href="/profil" class="hover:text-[#4F8CFF] transition">Profil</a></li>
+                <li><a href="/fuzzy" class="hover:text-[#4F8CFF] transition">Triage IGD</a></li>
+                <li><a href="/pakar" class="hover:text-[#4F8CFF] transition">Mental Health</a></li>
+                <li><a href="/history" class="hover:text-[#4F8CFF] transition">History</a></li>
+                <li><a href="/edukasi" class="hover:text-[#4F8CFF] transition">Edukasi</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-8 fade-in">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Chatbot Widget -->
+    <div id="chatbotWidget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+        <div id="chatWindow" class="hidden glass-card w-80 mb-4 overflow-hidden flex flex-col border border-blue-200">
+            <div class="bg-gradient-to-r from-[#4F8CFF] to-[#6C63FF] text-white p-4 font-bold rounded-t-2xl flex justify-between">
+                <span>🤖 Chatbot Asisten</span>
+                <button onclick="toggleChat()" class="hover:text-gray-200">&times;</button>
+            </div>
+            <div id="chatHistory" class="p-4 h-64 overflow-y-auto flex flex-col gap-3 bg-white/80">
+                <div class="bg-gray-100 text-gray-800 p-3 rounded-lg rounded-tl-none self-start max-w-[80%] text-sm shadow-sm border border-gray-200">
+                    Halo! Saya asisten Klinik Cerdas. Tanya saya tentang "depresi", "cemas", "triage", atau "oksigen".
+                </div>
+            </div>
+            <div class="p-3 bg-white border-t flex gap-2">
+                <input type="text" id="chatInput" placeholder="Ketik pertanyaan..." class="w-full px-3 py-2 border rounded-lg outline-none focus:ring-2 focus:ring-[#4F8CFF] text-sm" onkeypress="if(event.key === 'Enter') sendChat()">
+                <button onclick="sendChat()" class="bg-[#4F8CFF] text-white px-3 py-2 rounded-lg hover:bg-[#3b82f6]">&rarr;</button>
+            </div>
+        </div>
+        <button onclick="toggleChat()" class="w-14 h-14 bg-gradient-to-r from-[#4F8CFF] to-[#6C63FF] rounded-full text-white text-2xl shadow-xl hover:scale-110 transition flex justify-center items-center">
+            💬
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-12 py-6 text-center text-gray-500 text-sm">
+        &copy; 2026 Klinik Cerdas - Responsi Praktikum KB
+    </footer>
+
+    <!-- Chatbot Logic -->
+    <script>
+        function toggleChat() {
+            const w = document.getElementById('chatWindow');
+            w.classList.toggle('hidden');
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim().toLowerCase();
+            if(!text) return;
+
+            appendChat(input.value, 'user');
+            input.value = '';
+
+            // Rule-based logic
+            let reply = "Maaf, saya tidak mengerti. Coba tanya tentang 'depresi', 'cemas', 'triage', 'ocd', 'oksigen', atau 'gcs'.";
+            
+            if (text.includes('depresi')) {
+                reply = "Depresi adalah gangguan suasana hati yang ditandai dengan kesedihan mendalam dan rasa tidak peduli.";
+            } else if (text.includes('cemas') || text.includes('anxiety')) {
+                reply = "Kecemasan (Anxiety) adalah respons alami terhadap stres. Tapi jika berlebihan tanpa sebab yang jelas, itu bisa jadi gangguan.";
+            } else if (text.includes('triage')) {
+                reply = "Triage adalah proses pemilahan pasien di IGD untuk menentukan prioritas penanganan berdasarkan tingkat kedaruratan.";
+            } else if (text.includes('ocd')) {
+                reply = "OCD (Obsessive-Compulsive Disorder) ditandai dengan pikiran tak masuk akal dan ketakutan (obsesi) yang mengarah pada perilaku kompulsif.";
+            } else if (text.includes('oksigen') || text.includes('spo2')) {
+                reply = "SpO2 Normal adalah 95-100%. Di bawah 90% menandakan hipoksia (kurang oksigen berat).";
+            } else if (text.includes('gcs')) {
+                reply = "GCS (Glasgow Coma Scale) adalah skala untuk menilai tingkat kesadaran. Skor maksimal 15 (Sadar penuh), minimal 3 (Koma).";
+            } else if (text.includes('halo') || text.includes('hai')) {
+                reply = "Halo! Ada yang bisa saya bantu terkait kesehatan fisik atau mental Anda?";
+            }
+
+            setTimeout(() => appendChat(reply, 'bot'), 500);
+        }
+
+        function appendChat(msg, sender) {
+            const box = document.getElementById('chatHistory');
+            const div = document.createElement('div');
+            if(sender === 'user') {
+                div.className = "bg-[#4F8CFF] text-white p-3 rounded-lg rounded-tr-none self-end max-w-[80%] text-sm shadow-sm";
+            } else {
+                div.className = "bg-gray-100 text-gray-800 p-3 rounded-lg rounded-tl-none self-start max-w-[80%] text-sm shadow-sm border border-gray-200";
+            }
+            div.innerText = msg;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
