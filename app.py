@@ -3,12 +3,9 @@ from flask import Flask, render_template, request, jsonify, session, redirect, u
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
 
-# =======================================================
 # INIT APP & DB
-# =======================================================
 app = Flask(__name__)
 
-# Coba buat database otomatis kalau belum ada (Asumsi XAMPP MySQL / local MySQL)
 try:
     conn = pymysql.connect(host='localhost', user='root', password='')
     conn.cursor().execute('CREATE DATABASE IF NOT EXISTS klinik_cerdas')
@@ -22,9 +19,7 @@ app.secret_key = 'klinik_cerdas_super_secret'
 
 db = SQLAlchemy(app)
 
-# =======================================================
 # MODELS (DATABASE)
-# =======================================================
 class Pasien(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     nama = db.Column(db.String(100), nullable=False)
@@ -57,10 +52,7 @@ class PakarHistory(db.Model):
 with app.app_context():
     db.create_all()
 
-
-# =======================================================
-# MODULE 1: SISTEM FUZZY (TRIAGE PASIEN) v2.0
-# =======================================================
+# MODULE 1: SISTEM FUZZY (TRIAGE PASIEN)
 
 def trap_mf(x, a, b, c, d):
     if x <= a or x >= d: return 0.0
@@ -199,12 +191,8 @@ def hitung_triage_fuzzy(suhu, detak, tensi, spo2, gcs, usia):
             'gcs': f_gcs
         }
     }
-
-
-# =======================================================
+    
 # MODULE 2: SISTEM PAKAR (KESEHATAN MENTAL) v2.0
-# =======================================================
-
 def diagnosa_mental(gejala_user, durasi_minggu):
     # KB: Bobot CF per gejala
     kb_gejala = {
@@ -274,10 +262,7 @@ def diagnosa_mental(gejala_user, durasi_minggu):
         'alert': risk_alert
     }
 
-# =======================================================
 # FLASK ROUTES (ENDPOINT WEB)
-# =======================================================
-
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -362,9 +347,7 @@ def api_pakar():
     try:
         hasil = diagnosa_mental(gejala, durasi)
         
-        # =======================================================
         # FITUR HOLISTIK (INTEGRASI 2 SISTEM)
-        # =======================================================
         pid = session.get('pasien_id', 1)
         last_fuzzy = FuzzyHistory.query.filter_by(pasien_id=pid).order_by(FuzzyHistory.tanggal.desc()).first()
         if last_fuzzy:
